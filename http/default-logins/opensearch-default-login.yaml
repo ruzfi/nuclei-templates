@@ -2,7 +2,7 @@ id: opensearch-dashboard-default-login
 
 info:
   name: OpenSearch Dashboard - Default Login
-  author: ritikchaddha
+  author: ritikchaddha,ruzfi
   severity: high
   description: |
     OpenSearch Dashboard is a community-driven, open source search and analytics suite. This template detects instances using default credentials (admin:admin).
@@ -11,7 +11,7 @@ info:
     - https://github.com/opensearch-project/OpenSearch-Dashboards
   metadata:
     verified: true
-    max-request: 1
+    max-request: 2
     shodan-query: title:"OpenSearch"
     fofa-query: title="OpenSearch"
   tags: opensearch,default-login,misconfig,vuln
@@ -21,6 +21,20 @@ variables:
   password: admin
 
 http:
+  - raw:
+      - |
+        GET /_plugins/_security/authinfo HTTP/1.1
+        Host: {{Hostname}}
+        Authorization: Basic {{base64(username + ':' + password)}}
+
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code == 200'
+          - 'contains_all(body, "user_name\":\"admin\"", "backend_roles\":", "roles\":")'
+          - 'contains(content_type, "application/json")'
+        condition: and
+
   - raw:
       - |
         POST /auth/login HTTP/1.1
