@@ -27,8 +27,8 @@ javascript:
     args:
       Host: "{{Host}}"
       Port: "445"
-      User: " "
-      Pass: " "
+      User: "guest"
+      Pass: ""
 
     matchers:
       - type: dsl
